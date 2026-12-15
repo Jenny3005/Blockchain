@@ -15,7 +15,7 @@ public class TransactionOutput {
         float amount,
         String parentTransactionId
     ) {
-        StringUtil.applySha256(
+        this.id = StringUtil.applySha256(
             StringUtil.getStringFromKey(reciepient) +
                 Float.toString(amount) +
                 parentTransactionId
@@ -26,6 +26,6 @@ public class TransactionOutput {
     }
 
     public boolean outputIsMine(PublicKey publicKey) {
-        return publicKey == reciepient;
+        return publicKey.equals(reciepient);
     }
 }

@@ -1,21 +1,28 @@
 package src;
 
+import java.security.Security;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
 import src.models.Bloc;
+import src.models.Transaction;
 import src.models.TransactionOutput;
+import src.models.Wallet;
 
 public class App {
 
     public static int level = 2;
     public static ArrayList<Bloc> blockchain = new ArrayList<>();
     public static HashMap<String, TransactionOutput> UTXOs = new HashMap<>();
+    public static Wallet wallet1;
+    public static Wallet wallet2;
+    public static Transaction geneseTransaction;
 
     public static void addBloc(Bloc bloc) {
         bloc.mining(level);
         blockchain.add(bloc);
     }
+
+    /* 
 
     public static boolean isChainValid() {
         for (int i = 0; i < blockchain.size(); i++) {
@@ -48,21 +55,48 @@ public class App {
         }
         return true;
     }
-
+*/
     public static void main(String[] args) {
-        addBloc(new Bloc("0".repeat(64), "Bloc de genèse"));
-        for (int i = 0; i < 4; i++) {
-            addBloc(
-                    new Bloc(blockchain.getLast().hash, "Bloc numero " + (i + 2)));
-        }
-        for (Bloc bloc : blockchain) {
-            System.out.println(bloc);
-        }
+        Security.addProvider(new org.bouncycastle.jce.provider.BouncyCastleProvider());
+        wallet1 = new Wallet();
+        wallet2 = new Wallet();
+        Wallet fictifWallet = new Wallet();
+
+        geneseTransaction = new Transaction(
+                fictifWallet.publicKey,
+                wallet1.publicKey,
+                50,
+                null);
+        geneseTransaction.createSignature(fictifWallet.getPrivateKey());
+        geneseTransaction.transactionId = "0";
+        geneseTransaction.outputs.add(new TransactionOutput(
+                geneseTransaction.receiver,
+                geneseTransaction.amount,
+                geneseTransaction.transactionId));
+        UTXOs.put(geneseTransaction.outputs.get(0).id, geneseTransaction.outputs.get(0));
+
+        Bloc geneseBloc = new Bloc("0");
+        geneseBloc.addTransactiontoBloc(geneseTransaction);
+        addBloc(geneseBloc);
+
+        System.out.println(geneseBloc.hash);
+        Bloc bloc1 = new Bloc(geneseBloc.hash);
+
+        Transaction transaction = wallet1.sendFunds(wallet2.publicKey, 1);
+        bloc1.addTransactiontoBloc(transaction);
+        addBloc(bloc1);
+
+        System.out.println("Après: Wallet 1 : " + wallet1.getBalance());
+        System.out.println("Après: Wallet 2 : " + wallet2.getBalance());
+        
+        //for (Bloc bloc : blockchain) {
+        //    System.out.println(bloc);
+        //}
         // 1er affichage
-        System.out.println("Blockchain valide ? " + isChainValid());
+        //System.out.println("Blockchain valide ? " + isChainValid());
 
         // Test de triche
-        blockchain.get(2).previousHash = "triche";
-        System.out.println("Blockchain valide ? " + isChainValid());
+        //blockchain.get(2).previousHash = "triche";
+        //System.out.println("Blockchain valide ? " + isChainValid());
     }
 }

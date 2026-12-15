@@ -2,6 +2,7 @@ package src.models;
 
 import java.security.*;
 import java.security.spec.ECGenParameterSpec;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -35,6 +36,10 @@ public class Wallet {
         generateKeyPair();
     }
 
+    public PrivateKey getPrivateKey() {
+        return privateKey;
+    }
+
     public float getBalance() {
         float balance = 0;
         for (Map.Entry<String, TransactionOutput> item : App.UTXOs.entrySet()) {
@@ -62,15 +67,15 @@ public class Wallet {
                 break;
             }
         }
-        Transaction newTransaction = new Transaction(
+        Transaction tr = new Transaction(
                 publicKey,
                 receiver,
                 amount,
                 inputs);
-        newTransaction.createSignature(privateKey);
-        for (TransactionInput input : inputs) {
-            UTXOs.remove(input.transactionOutputId);
+        tr.createSignature(privateKey);
+        for (TransactionInput i : inputs) {
+            UTXOs.remove(i.transactionOutputId);
         }
-        return newTransaction;
+        return tr;
     }
 }

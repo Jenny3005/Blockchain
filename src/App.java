@@ -21,21 +21,21 @@ public class App {
         for (int i = 0; i < blockchain.size(); i++) {
             Bloc current = blockchain.get(i);
 
-            // 1. Ici je verifie si le hash fourni par la blockchain correspond au hash (je vais le recalculer)
+            // 1. Ici je verifie si le hash fourni par la blockchain correspond au hash (je
+            // vais le recalculer)
             if (!current.hash.equals(current.calculateHash())) {
                 System.out.println(
-                    "Bloc " + (i + 1) + " : hash invalide (contenu modifié)"
-                );
+                        "Bloc " + (i + 1) + " : hash invalide (contenu modifié)");
                 return false;
             }
 
-            //2. Ici je verifie si le hash du bloc précedent et bien celui à l'interieur de ce bloc
+            // 2. Ici je verifie si le hash du bloc précedent et bien celui à l'interieur de
+            // ce bloc
             if (i > 0) {
                 Bloc previous = blockchain.get(i - 1);
                 if (!current.previousHash.equals(previous.hash)) {
                     System.out.println(
-                        "Bloc " + (i + 1) + " : previousHash ne correspond pas"
-                    );
+                            "Bloc " + (i + 1) + " : previousHash ne correspond pas");
                     return false;
                 }
             }
@@ -53,8 +53,7 @@ public class App {
         addBloc(new Bloc("0".repeat(64), "Bloc de genèse"));
         for (int i = 0; i < 4; i++) {
             addBloc(
-                new Bloc(blockchain.getLast().hash, "Bloc numero " + (i + 2))
-            );
+                    new Bloc(blockchain.getLast().hash, "Bloc numero " + (i + 2)));
         }
         for (Bloc bloc : blockchain) {
             System.out.println(bloc);

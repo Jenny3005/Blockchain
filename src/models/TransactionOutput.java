@@ -24,4 +24,8 @@ public class TransactionOutput {
         this.amount = amount;
         this.parentTransactionId = parentTransactionId;
     }
+
+    public boolean outputIsMine(PublicKey publicKey) {
+        return publicKey == reciepient;
+    }
 }

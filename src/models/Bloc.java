@@ -8,10 +8,10 @@ public class Bloc {
 
     public String hash;
     public String previousHash;
-    private String merkleRoot;
+    public String merkleRoot;
+    public ArrayList<Transaction> transactions = new ArrayList<>();
     private long timestamp;
     private int nonce;
-    private ArrayList<Transaction> transactions = new ArrayList<>();
 
     @Override
     public String toString() {
@@ -21,15 +21,20 @@ public class Bloc {
     public Bloc(String previousHash) {
         this.previousHash = previousHash;
         this.timestamp = new Date().getTime() / 1000; // Initialise l'heure actuelle
-        this.hash = calculateHash(); // Calcule le hash dès la création
+        this.hash = createHash(); // Calcule le hash dès la création
     }
 
     public String calculateHash() {
+        return createHash();
+    }
+
+    private String createHash() {
         return StringUtil.applySha256(
-                previousHash +
-                        merkleRoot +
-                        Long.toString(timestamp) +
-                        Integer.toString(nonce));
+            previousHash +
+                merkleRoot +
+                Long.toString(timestamp) +
+                Integer.toString(nonce)
+        );
     }
 
     public void mining(int difficulty) {
@@ -43,17 +48,17 @@ public class Bloc {
         System.out.println("Bloc miné : " + hash);
     }
 
-    public boolean addTransactiontoBloc(Transaction transaction) {
-        if (transaction == null) {
+    public boolean addTransactionToBloc(Transaction transac) {
+        if (transac == null) {
             return false;
         }
         if (!"0".equals(previousHash)) {
-            if (!transaction.processTransaction()) {
+            if (!transac.processTransaction()) {
                 System.out.println("Transaction non ajoutée car non traitée");
                 return false;
             }
         }
-        transactions.add(transaction);
+        transactions.add(transac);
         System.out.println("Transaction ajoutée au bloc");
         return true;
     }

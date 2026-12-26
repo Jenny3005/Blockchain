@@ -19,10 +19,11 @@ public class Transaction {
     public ArrayList<TransactionInput> inputs = new ArrayList<>();
 
     public Transaction(
-            PublicKey sender,
-            PublicKey receiver,
-            float amount,
-            ArrayList<TransactionInput> inputs) {
+        PublicKey sender,
+        PublicKey receiver,
+        float amount,
+        ArrayList<TransactionInput> inputs
+    ) {
         this.sender = sender;
         this.receiver = receiver;
         this.amount = amount;
@@ -31,18 +32,20 @@ public class Transaction {
     }
 
     public void createSignature(PrivateKey privateKey) {
-        String data = StringUtil.getStringFromKey(sender) +
-                StringUtil.getStringFromKey(receiver) +
-                Float.toString(amount) +
-                Long.toString(timestamp);
+        String data =
+            StringUtil.getStringFromKey(sender) +
+            StringUtil.getStringFromKey(receiver) +
+            Float.toString(amount) +
+            Long.toString(timestamp);
         signature = StringUtil.applyECDSASig(privateKey, data);
     }
 
     public boolean verifySignature() {
-        String data = StringUtil.getStringFromKey(sender) +
-                StringUtil.getStringFromKey(receiver) +
-                Float.toString(amount) +
-                Long.toString(timestamp);
+        String data =
+            StringUtil.getStringFromKey(sender) +
+            StringUtil.getStringFromKey(receiver) +
+            Float.toString(amount) +
+            Long.toString(timestamp);
         return StringUtil.verifyECDSASig(sender, data, signature);
     }
 
@@ -59,10 +62,11 @@ public class Transaction {
 
     public String calculateHash() {
         return StringUtil.applySha256(
-                StringUtil.getStringFromKey(sender) +
-                        StringUtil.getStringFromKey(receiver) +
-                        Float.toString(amount) +
-                        Long.toString(timestamp));
+            StringUtil.getStringFromKey(sender) +
+                StringUtil.getStringFromKey(receiver) +
+                Float.toString(amount) +
+                Long.toString(timestamp)
+        );
     }
 
     public boolean processTransaction() {
@@ -72,6 +76,10 @@ public class Transaction {
         }
         for (TransactionInput i : inputs) {
             i.utxo = App.UTXOs.get(i.transactionOutputId);
+        }
+        if (getTotalTransactionInput() < amount) {
+            System.out.println("Solde insuffisant !!!");
+            return false;
         }
         float reliquat = getTotalTransactionInput() - amount;
         transactionId = calculateHash();

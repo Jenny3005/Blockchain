@@ -25,7 +25,7 @@ public class TransactionOutput {
         this.parentTransactionId = parentTransactionId;
     }
 
-    public boolean outputIsMine(PublicKey publicKey) {
-        return publicKey.equals(reciepient);
+    public boolean outputIsMine(PublicKey pubkey) {
+        return pubkey.equals(reciepient);
     }
 }
